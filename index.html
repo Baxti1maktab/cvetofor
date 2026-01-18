@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cvetofor Reflekciyası</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #4facfe; /* Ярко-голубой фон */
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Анимированный задний фон с элементами */
+        .background-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Снежинки */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: white;
+            pointer-events: none;
+            z-index: 10;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* Плавающие эмодзи */
+        .floating-emoji {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.6;
+            animation: float 10s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(20px, -50px) rotate(10deg); }
+            50% { transform: translate(-20px, 20px) rotate(-10deg); }
+            75% { transform: translate(30px, 40px) rotate(5deg); }
+        }
+
+        /* Ели на заднем фоне */
+        .forest-bg {
+            position: absolute;
+            bottom: -20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            opacity: 0.4;
+            z-index: 1;
+        }
+
+        .tree-icon {
+            font-size: 5rem;
+            animation: sway 5s infinite alternate ease-in-out;
+            transform-origin: bottom center;
+        }
+
+        @keyframes sway {
+            from { transform: rotate(-3deg); }
+            to { transform: rotate(3deg); }
+        }
+
+        /* Контейнер светофора - ровно по центру */
+        .traffic-light-wrapper {
+            position: relative;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .traffic-light-body {
+            background: #222;
+            padding: 35px;
+            border-radius: 70px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255,255,255,0.1);
+            border: 12px solid #111;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .light {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            border: 8px solid rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Цвета в спокойном состоянии */
+        .red { background: #4a0404; }
+        .yellow { background: #4a4a04; }
+        .green { background: #044a04; }
+
+        /* Активное состояние (сверх-яркость) */
+        .light.active {
+            transform: scale(1.15) rotate(2deg);
+        }
+
+        .red.active {
+            background: #ff0000;
+            box-shadow: 0 0 120px #ff0000, 0 0 40px #ff0000;
+        }
+
+        .yellow.active {
+            background: #ffff00;
+            box-shadow: 0 0 120px #ffff00, 0 0 40px #ffff00;
+        }
+
+        .green.active {
+            background: #00ff00;
+            box-shadow: 0 0 120px #00ff00, 0 0 40px #00ff00;
+        }
+
+        .counter-badge {
+            background: rgba(0,0,0,0.7);
+            padding: 5px 20px;
+            border-radius: 20px;
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-top: 10px;
+            min-width: 80px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .label-text {
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Частицы фейерверка */
+        .particle {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+            animation: firework 1s ease-out forwards;
+        }
+
+        @keyframes firework {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фоновые элементы -->
+    <div class="background-elements" id="bg-elements"></div>
+    <div class="forest-bg" id="forest"></div>
+
+    <!-- Заголовок -->
+    <div class="text-center mb-10 relative z-30">
+        <h1 class="text-6xl font-black text-white drop-shadow-lg mb-2">CVETOFOR</h1>
+        <p class="text-blue-900 text-2xl font-bold bg-white/30 backdrop-blur-sm px-6 py-1 rounded-full inline-block">REFLIKCIYA</p>
+    </div>
+
+    <!-- Светофор по центру -->
+    <div class="traffic-light-wrapper">
+        <div class="traffic-light-body">
+            <!-- Қызыл -->
+            <div class="flex flex-col items-center">
+                <span class="label-text text-red-200">Túsinbedim</span>
+                <div id="red-light" class="light red" onclick="activate('red', event)"></div>
+                <div id="red-count" class="counter-badge text-red-500">0</div>
+            </div>
+
+            <!-- Сары -->
+            <div class="flex flex-col items-center">
+                <span class="label-text text-yellow-200">Soraw bar</span>
+                <div id="yellow-light" class="light yellow" onclick="activate('yellow', event)"></div>
+                <div id="yellow-count" class="counter-badge text-yellow-400">0</div>
+            </div>
+
+            <!-- Жасыл -->
+            <div class="flex flex-col items-center">
+                <span class="label-text text-green-200">Bári túsinikli</span>
+                <div id="green-light" class="light green" onclick="activate('green', event)"></div>
+                <div id="green-count" class="counter-badge text-green-400">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кнопка сброса -->
+    <button onclick="resetAll()" class="mt-12 relative z-30 px-10 py-3 bg-white/20 hover:bg-white/40 border-2 border-white/50 rounded-full transition-all text-white font-bold text-xl uppercase tracking-widest shadow-xl">
+        Jańartıw 🔄
+    </button>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let counts = { red: 0, yellow: 0, green: 0 };
+
+        function playSound(f) {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(f, audioCtx.currentTime);
+            o.frequency.exponentialRampToValueAtTime(f*1.5, audioCtx.currentTime + 0.1);
+            g.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            g.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + 0.4);
+        }
+
+        function createParticles(x, y, color) {
+            for(let i=0; i<30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.backgroundColor = color;
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                p.style.boxShadow = `0 0 15px ${color}`;
+                const a = Math.random() * Math.PI * 2;
+                const d = Math.random() * 250 + 50;
+                p.style.setProperty('--dx', Math.cos(a)*d + 'px');
+                p.style.setProperty('--dy', Math.sin(a)*d + 'px');
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+
+        function activate(color, e) {
+            counts[color]++;
+            document.getElementById(`${color}-count`).innerText = counts[color];
+            
+            const light = document.getElementById(`${color}-light`);
+            light.classList.add('active');
+            
+            const freqs = { red: 300, yellow: 500, green: 900 };
+            const hex = { red: '#ff0000', yellow: '#ffff00', green: '#00ff00' };
+            
+            playSound(freqs[color]);
+            createParticles(e.clientX, e.clientY, hex[color]);
+            
+            setTimeout(() => light.classList.remove('active'), 600);
+        }
+
+        // Инициализация фоновых элементов
+        function initScene() {
+            const elements = ['✨', '🎈', '☁️', '⭐', '😊', '🚀', '🔥'];
+            const bg = document.getElementById('bg-elements');
+            
+            // Создаем плавающие элементы
+            for(let i=0; i<15; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-emoji';
+                el.innerText = elements[Math.floor(Math.random() * elements.length)];
+                el.style.left = Math.random() * 90 + 'vw';
+                el.style.top = Math.random() * 90 + 'vh';
+                el.style.animationDelay = Math.random() * 10 + 's';
+                el.style.fontSize = (Math.random() * 2 + 1) + 'rem';
+                bg.appendChild(el);
+            }
+
+            // Лес
+            const forest = document.getElementById('forest');
+            const trees = ['🌲', '🌳', '🎄', '🌲', '🌳'];
+            for(let i=0; i<12; i++) {
+                const t = document.createElement('div');
+                t.className = 'tree-icon';
+                t.innerText = trees[Math.floor(Math.random() * trees.length)];
+                t.style.animationDelay = Math.random() * 5 + 's';
+                forest.appendChild(t);
+            }
+
+            // Снегопад
+            setInterval(() => {
+                const s = document.createElement('div');
+                s.className = 'snowflake';
+                s.innerText = '❄';
+                s.style.left = Math.random() * 100 + 'vw';
+                s.style.fontSize = Math.random() * 20 + 10 + 'px';
+                s.style.opacity = Math.random();
+                s.style.animationDuration = Math.random() * 3 + 4 + 's';
+                document.body.appendChild(s);
+                setTimeout(() => s.remove(), 7000);
+            }, 300);
+        }
+
+        function resetAll() {
+            counts = { red: 0, yellow: 0, green: 0 };
+            ['red', 'yellow', 'green'].forEach(c => document.getElementById(`${c}-count`).innerText = '0');
+        }
+
+        window.onload = initScene;
+    </script>
+</body>
+</html>
